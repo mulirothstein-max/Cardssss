@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Football Cards — Vintage Matchroom</title>
+<style>
+:root{--gold:#d6ad5b;--cream:#f5e8c8;--felt:#123d2d;--dark:#17120d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#24533b,#0b2018);color:var(--cream);font-family:Georgia,serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:1px solid var(--gold);border-radius:9px;background:linear-gradient(#6e5125,#3e2b13);color:#fff1ce;padding:12px 18px}
+.wrap{max-width:1000px;margin:auto;padding:18px}.brand{text-align:center;color:var(--gold);letter-spacing:3px;font-size:clamp(22px,5vw,38px);text-shadow:0 2px 8px #000}
+.panel{border:2px solid #a87b35;border-radius:18px;background:linear-gradient(135deg,#1a3428,#102319);box-shadow:0 10px 35px #0008;padding:20px;margin:18px 0}
+h2{color:var(--gold);text-align:center}.muted{opacity:.75;text-align:center}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.hidden{display:none!important}
+input{padding:12px;border-radius:8px;border:1px solid var(--gold);background:#f4e7c7;color:#24190d;max-width:100%}
+.table{position:relative;min-height:440px;border:12px solid #583719;border-radius:28px;background:radial-gradient(ellipse,#246044,#0d3324);box-shadow:inset 0 0 30px #0009,0 12px 30px #0008;padding:18px}
+.seats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.seat{background:#18251c;border:1px solid var(--gold);border-radius:12px;padding:9px 12px;text-align:center;min-width:90px}
+.center{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:48px 0 30px}
+.card{width:105px;height:145px;border:3px solid var(--gold);border-radius:12px;background:linear-gradient(145deg,#f5e6bd,#c9a76b);color:#2c2114;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-weight:bold;box-shadow:0 5px 12px #0007}
+.card.back{background:repeating-linear-gradient(45deg,#173b2b,#173b2b 8px,#24553d 8px,#24553d 16px);color:#f2d28a}
+.hand{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:15px}.hand .card{width:75px;height:105px;font-size:12px;cursor:pointer}
+.status{text-align:center;color:#f4d58d;margin:12px}
+@media(max-width:600px){.table{min-height:500px;padding:10px}.center{margin:35px 0}.card{width:88px;height:125px}.seat{min-width:75px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand">⚽ FOOTBALL CARDS ⚽</div>
+<div id="intro" class="panel">
+<h2>THE VINTAGE MATCHROOM</h2><p class="muted">A football knowledge card game</p>
+<div class="row"><input id="playerName" placeholder="Your player name" maxlength="18"><button onclick="enterLobby()">Enter the matchroom</button></div>
+<p class="muted">Prototype preview · Local demo only</p>
+</div>
+<div id="lobby" class="panel hidden">
+<h2>Matchroom Lobby</h2><p class="muted">Create a room or preview the game table.</p>
+<div class="row"><button onclick="startGame()">Start demo game</button><button onclick="showRules()">Game rules</button></div>
+</div>
+<div id="game" class="hidden">
+<div class="row"><button onclick="showRules()">Rules</button><button onclick="backLobby()">Exit table</button></div>
+<div class="table">
+<div class="seats"><div class="seat">Player 2<br>🟡 5 cards</div><div class="seat">Player 3<br>🔵 6 cards</div></div>
+<div class="status" id="turn">YOUR TURN · 60</div>
+<div class="center"><div class="card" id="pileA">LEAGUE<br>Premier League</div><div class="card" id="pileB">POSITION<br>Defender</div><div class="card" id="pileC">COUNTRY<br>Netherlands</div></div>
+<div class="seats"><div class="seat" id="youSeat">You<br>🟢 6 cards</div><div class="seat">Player 4<br>🔴 4 cards</div></div>
+<div class="row"><button onclick="drawCard()">Draw card</button><button onclick="passTurn()">Pass turn</button></div>
+<div class="status" id="notice">Choose a card from your hand.</div>
+<div class="hand" id="hand"></div>
+</div></div>
+</div>
+<div id="rules" class="panel hidden"><h2>Quick rules</h2>
+<ul><li>Each player starts with 6 cards.</li><li>On your turn, play one card and name a footballer matching all active categories.</li><li>Hands are private; active categories are public.</li><li>Normal no-play draw: draw 1 card and the turn passes.</li><li>Any penalty instruction that says draw/take 1 card means draw 2 cards.</li><li>Penalty effects are public and apply immediately unless the card says otherwise.</li><li>Turn timer: 60 seconds.</li></ul><div class="row"><button onclick="hideRules()">Close</button></div></div>
+<script>
+let cards=['Club','Country','Position','League','Retired','World Cup'];let hand=['Club','Country','Position','League','Captain','VAR'];let timer=60,interval;
+function enterLobby(){let n=document.getElementById('playerName').value.trim()||'Player 1';document.getElementById('youSeat').innerHTML=n+'<br>🟢 '+hand.length+' cards';document.getElementById('intro').classList.add('hidden');document.getElementById('lobby').classList.remove('hidden')}
+function startGame(){document.getElementById('lobby').classList.add('hidden');document.getElementById('game').classList.remove('hidden');renderHand();startTimer()}
+function renderHand(){let el=document.getElementById('hand');el.innerHTML='';hand.forEach((c,i)=>{let d=document.createElement('div');d.className='card';d.textContent=c;d.onclick=()=>playCard(i);el.appendChild(d)});document.getElementById('youSeat').innerHTML=(document.getElementById('playerName').value||'You')+'<br>🟢 '+hand.length+' cards'}
+function playCard(i){let c=hand.splice(i,1)[0];document.getElementById('notice').textContent='Played '+c+'. Demo: name a footballer matching all active categories.';renderHand();if(!hand.length)document.getElementById('notice').textContent='You finished first!';}
+function drawCard(){hand.push(cards[Math.floor(Math.random()*cards.length)]);document.getElementById('notice').textContent='You drew one card. (Normal draw rule)';renderHand()}
+function passTurn(){document.getElementById('notice').textContent='Turn passed.'}
+function startTimer(){clearInterval(interval);timer=60;interval=setInterval(()=>{timer--;document.getElementById('turn').textContent='YOUR TURN · '+timer;if(timer<=0){clearInterval(interval);document.getElementById('notice').textContent='Time is up. Turn passed.'}},1000)}
+function showRules(){document.getElementById('rules').classList.remove('hidden')}function hideRules(){document.getElementById('rules').classList.add('hidden')}function backLobby(){clearInterval(interval);document.getElementById('game').classList.add('hidden');document.getElementById('lobby').classList.remove('hidden')}
+</script>
+</body></html>
